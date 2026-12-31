@@ -1,0 +1,6 @@
+*.so
+*.ipsw
+*.dmg
+*.aea
+work/
+out/
