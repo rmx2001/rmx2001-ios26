@@ -36,7 +36,15 @@ def main() -> None:
     bsd_dev.mkdir(parents=True, exist_ok=True)
     bsd_sys.mkdir(parents=True, exist_ok=True)
 
-    shutil.copy2(drv / "redwood_input_compat.h", bsd_sys / "redwood_input.h")
+    # Preserve any existing bsd/sys/redwood_input.h created by patches-26 (e.g. 0123 Wi-Fi)
+    rwi_dst = bsd_sys / "redwood_input.h"
+    rwi_add = (drv / "redwood_input_compat.h").read_text()
+    if rwi_dst.exists():
+        cur = rwi_dst.read_text()
+        if "REDWOOD_BUTTON_LOCK" not in cur:
+            rwi_dst.write_text(cur + "\n/* RMX2001 MT6785T compat */\n" + rwi_add.replace("_SYS_REDWOOD_INPUT_H", "_SYS_REDWOOD_INPUT_COMPAT_H"))
+    else:
+        rwi_dst.write_text(rwi_add)
     stage_files = [
         "rmx2001_ios26_bridge.c",
         "redwood_nvt.c",
@@ -49,6 +57,14 @@ def main() -> None:
     for name in stage_files:
         shutil.copy2(drv / name, bsd_dev / name)
     print("Staged MT6785T drivers:", ", ".join(stage_files))
+
+    # xnu-12377 moved kmem_alloc_contig() / KMA_* into <vm/vm_kern_xnu.h>
+    bufs_vm = bsd_dev / "begonia_ufs.c"
+    bv = bufs_vm.read_text()
+    if "<vm/vm_kern_xnu.h>" not in bv:
+        bv = bv.replace("#include <vm/vm_kern.h>\n", "#include <vm/vm_kern.h>\n#include <vm/vm_kern_xnu.h>\n", 1)
+        bufs_vm.write_text(bv)
+        print("Added <vm/vm_kern_xnu.h> to begonia_ufs.c")
 
     # 3. Register new C sources in bsd/conf/files
     files_p = xnu / "bsd/conf/files"

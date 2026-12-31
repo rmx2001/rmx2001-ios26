@@ -7,12 +7,28 @@
 #if defined(ARM64_BOARD_CONFIG_SWEET)
 #include <stdbool.h>
 #include <stdint.h>
+#include <kern/locks.h>
 #include <libkern/libkern.h>
 #include <sys/systm.h>
-#include "redwood_input_compat.h"
+#include <sys/redwood_input.h>
 
 extern void sweet_hid_touch(int finger, int down, int x, int y);
 extern void sweet_hid_key(int key, int down);
+
+static LCK_GRP_DECLARE(rmx_pwrap_grp, "rmx_pwrap");
+static LCK_MTX_DECLARE(rmx_pwrap_mtx, &rmx_pwrap_grp);
+
+void
+redwood_pwrap_lock(void)
+{
+	lck_mtx_lock(&rmx_pwrap_mtx);
+}
+
+void
+redwood_pwrap_unlock(void)
+{
+	lck_mtx_unlock(&rmx_pwrap_mtx);
+}
 
 #define RMX2001_PANEL_W 1080u
 #define RMX2001_PANEL_H 2400u
