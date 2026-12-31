@@ -86,7 +86,9 @@ jobs:
               '        for PATCH in "${SWEET_PATCH_DIR}"/*.patch; do\n'
               '            running "Applying sweet patch: ${PATCH}"\n'
               '            git apply --verbose "$PATCH"\n'
-              '        done'
+              '        done\n'
+              '        running "Staging RMX2001 (MT6785T) board layer"\n'
+              '        python3 "${GITHUB_WORKSPACE}/mt6785-drivers/rmx2001_ios26_stage.py" "$PWD" "${GITHUB_WORKSPACE}/mt6785-drivers"'
           )
           assert old_patches in s, "Failed to find patch loop in dxb/build.sh"
           s = s.replace(old_patches, new_patches, 1)
