@@ -5,6 +5,7 @@
  * to SweetHIDButtons.
  */
 #if defined(ARM64_BOARD_CONFIG_SWEET)
+#include <stdbool.h>
 #include <stdint.h>
 #include <libkern/libkern.h>
 #include <sys/systm.h>
@@ -20,6 +21,18 @@ void
 redwood_keep(const char *format, ...)
 {
 	(void)format;
+}
+
+bool
+redwood_mali_ready(void)
+{
+	return false;
+}
+
+void
+loader_return_request(void)
+{
+	/* Hook into mtkloader warm-return trampoline once staged on xnu-12377. */
 }
 
 void
