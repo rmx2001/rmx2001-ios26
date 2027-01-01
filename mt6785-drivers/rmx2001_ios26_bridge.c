@@ -9,8 +9,11 @@
 #include <stdint.h>
 #include <kern/locks.h>
 #include <libkern/libkern.h>
+#include <sys/sysctl.h>
 #include <sys/systm.h>
 #include <sys/redwood_input.h>
+
+SYSCTL_NODE(_kern, OID_AUTO, redwood, CTLFLAG_RW | CTLFLAG_LOCKED, 0, "RMX2001 MT6785T");
 
 extern void sweet_hid_touch(int finger, int down, int x, int y);
 extern void sweet_hid_key(int key, int down);
